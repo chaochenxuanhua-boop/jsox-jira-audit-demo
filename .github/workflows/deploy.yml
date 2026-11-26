@@ -1,0 +1,49 @@
+name: Deploy J-SOX Forge Standalone Audit Demo to GitHub Pages
+
+on:
+  push:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  validate-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify JS syntax and run J-SOX Forge Audit Engine tests
+        run: |
+          node --check src/auditEngine.js
+          node --check src/index.js
+          node --check static/audit-ui/app.js
+          node tests/verify_resolver.js
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static/audit-ui artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "./static/audit-ui"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

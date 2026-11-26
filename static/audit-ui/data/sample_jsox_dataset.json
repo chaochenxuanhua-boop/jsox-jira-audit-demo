@@ -1,0 +1,462 @@
+{
+  "ctaConfig": {
+    "appName": "J-SOX 変更管理・ISMS権限棚卸し証跡台帳 for Jira",
+    "marketplaceListingUrl": "https://marketplace.atlassian.com/search?query=jsox+audit+ledger",
+    "waitlistFormUrl": "",
+    "contactEmail": "jsox-forge-trial@example.com",
+    "pricingStandardUsd": 3.5,
+    "freeUserCap": 10,
+    "trialDays": 30
+  },
+  "scenarios": {
+    "PRJ-PAY": {
+      "scenarioId": "PRJ-PAY",
+      "scenarioLabel": "シナリオA：東証プライム決済基盤（統制不備・自己承認・退職者権限残存の自動検知デモ）",
+      "projectKey": "PAY",
+      "projectName": "基幹決済・加盟店精算基盤（Payment Core）",
+      "referenceTimestamp": "2026-11-26T03:00:00.000Z",
+      "orgConfig": {
+        "companyName": "株式会社スマートクラウド・テクノロジーズ",
+        "addresseeFirm": "有限責任監査法人トーマツ 御中",
+        "fiscalPeriod": "2026年4月1日 〜 2027年3月31日（第14期 第3四半期監査）",
+        "systemName": "基幹決済・加盟店精算システム（Jira Cloud 変更管理統制基盤）",
+        "documentNumberPrefix": "ITGC-2026Q3",
+        "stampTitles": ["内部監査室長", "情報システム部長", "開発責任者", "作成・検証担当"],
+        "stampPreviewNames": ["佐々木 隆", "鈴木 美咲", "渡辺 剛", "中村 彩"],
+        "dormantThresholdDays": 90
+      },
+      "versions": [
+        { "id": "101", "name": "v2026.10.1", "released": true, "releaseDate": "2026-10-15" },
+        { "id": "102", "name": "v2026.11.0", "released": true, "releaseDate": "2026-11-12" },
+        { "id": "103", "name": "v2026.11.2-hotfix", "released": true, "releaseDate": "2026-11-19" },
+        { "id": "104", "name": "v2026.12.0-rc1", "released": false, "releaseDate": "2026-12-10" }
+      ],
+      "issues": [
+        {
+          "key": "PAY-1401",
+          "fields": {
+            "summary": "適格請求書（インボイス）返還インボイス消費税端数処理ロジック改修",
+            "issuetype": { "name": "変更要求（通常）" },
+            "status": { "name": "本番反映済" },
+            "created": "2026-10-04T01:20:00.000Z",
+            "updated": "2026-10-15T11:35:00.000Z",
+            "resolutiondate": "2026-10-15T11:35:00.000Z",
+            "reporter": { "accountId": "emp-sato-01", "displayName": "佐藤 健太（決済開発G）" },
+            "assignee": { "accountId": "emp-sato-01", "displayName": "佐藤 健太（決済開発G）" },
+            "fixVersions": [{ "id": "101", "name": "v2026.10.1", "released": true, "releaseDate": "2026-10-15" }],
+            "labels": ["billing", "jsox-scope"]
+          },
+          "changelog": {
+            "histories": [
+              {
+                "created": "2026-10-13T05:10:00.000Z",
+                "author": { "accountId": "emp-sato-01", "displayName": "佐藤 健太（決済開発G）" },
+                "items": [{ "field": "status", "fromString": "実装・単体テスト中", "toString": "変更承認待ち" }]
+              },
+              {
+                "created": "2026-10-14T02:45:00.000Z",
+                "author": { "accountId": "emp-suzuki-02", "displayName": "鈴木 美咲（情報システム部長）" },
+                "items": [{ "field": "status", "fromString": "変更承認待ち", "toString": "本番リリース承認済" }]
+              },
+              {
+                "created": "2026-10-15T11:35:00.000Z",
+                "author": { "accountId": "emp-takahashi-04", "displayName": "高橋 誠（SRE本番運用G）" },
+                "items": [{ "field": "status", "fromString": "本番リリース承認済", "toString": "本番反映済" }]
+              }
+            ]
+          }
+        },
+        {
+          "key": "PAY-1404",
+          "fields": {
+            "summary": "全銀協規定フォーマット振込データ出力バッチのトランザクション分離レベル最適化",
+            "issuetype": { "name": "変更要求（通常）" },
+            "status": { "name": "本番反映済" },
+            "created": "2026-10-06T03:00:00.000Z",
+            "updated": "2026-10-15T11:42:00.000Z",
+            "resolutiondate": "2026-10-15T11:42:00.000Z",
+            "reporter": { "accountId": "emp-kobayashi-06", "displayName": "小林 亮介（精算基盤G）" },
+            "assignee": { "accountId": "emp-kobayashi-06", "displayName": "小林 亮介（精算基盤G）" },
+            "fixVersions": [{ "id": "101", "name": "v2026.10.1", "released": true, "releaseDate": "2026-10-15" }],
+            "labels": ["zengin", "batch"]
+          },
+          "changelog": {
+            "histories": [
+              {
+                "created": "2026-10-14T04:15:00.000Z",
+                "author": { "accountId": "emp-watanabe-07", "displayName": "渡辺 剛（開発責任者）" },
+                "items": [{ "field": "status", "fromString": "UAT検証完了", "toString": "本番リリース承認済" }]
+              },
+              {
+                "created": "2026-10-15T11:42:00.000Z",
+                "author": { "accountId": "emp-takahashi-04", "displayName": "高橋 誠（SRE本番運用G）" },
+                "items": [{ "field": "status", "fromString": "本番リリース承認済", "toString": "本番反映済" }]
+              }
+            ]
+          }
+        },
+        {
+          "key": "PAY-1408",
+          "fields": {
+            "summary": "加盟店精算サイクル別手数料テーブル計算マスタ更新ロジック修正",
+            "issuetype": { "name": "変更要求（通常）" },
+            "status": { "name": "本番反映済" },
+            "created": "2026-11-02T02:10:00.000Z",
+            "updated": "2026-11-12T12:10:00.000Z",
+            "resolutiondate": "2026-11-12T12:10:00.000Z",
+            "reporter": { "accountId": "emp-yamada-03", "displayName": "山田 翔太（決済開発Gリーダー）" },
+            "assignee": { "accountId": "emp-yamada-03", "displayName": "山田 翔太（決済開発Gリーダー）" },
+            "fixVersions": [{ "id": "102", "name": "v2026.11.0", "released": true, "releaseDate": "2026-11-12" }],
+            "labels": ["fee-calc", "jsox-scope"]
+          },
+          "changelog": {
+            "histories": [
+              {
+                "created": "2026-11-11T08:50:00.000Z",
+                "author": { "accountId": "emp-yamada-03", "displayName": "山田 翔太（決済開発Gリーダー）" },
+                "items": [{ "field": "status", "fromString": "変更承認待ち", "toString": "本番リリース承認済" }]
+              },
+              {
+                "created": "2026-11-12T12:10:00.000Z",
+                "author": { "accountId": "emp-takahashi-04", "displayName": "高橋 誠（SRE本番運用G）" },
+                "items": [{ "field": "status", "fromString": "本番リリース承認済", "toString": "本番反映済" }]
+              }
+            ]
+          }
+        },
+        {
+          "key": "PAY-1411",
+          "fields": {
+            "summary": "EMV 3-Dセキュア（2.2）オーソリ応答タイムアウト閾値およびフェイルセーフ改修",
+            "issuetype": { "name": "変更要求（通常）" },
+            "status": { "name": "本番反映済" },
+            "created": "2026-11-03T04:00:00.000Z",
+            "updated": "2026-11-12T12:25:00.000Z",
+            "resolutiondate": "2026-11-12T12:25:00.000Z",
+            "reporter": { "accountId": "emp-sato-01", "displayName": "佐藤 健太（決済開発G）" },
+            "assignee": { "accountId": "emp-sato-01", "displayName": "佐藤 健太（決済開発G）" },
+            "fixVersions": [{ "id": "102", "name": "v2026.11.0", "released": true, "releaseDate": "2026-11-12" }],
+            "labels": ["3ds2", "security"]
+          },
+          "changelog": {
+            "histories": [
+              {
+                "created": "2026-11-11T06:20:00.000Z",
+                "author": { "accountId": "emp-suzuki-02", "displayName": "鈴木 美咲（情報システム部長）" },
+                "items": [{ "field": "status", "fromString": "変更承認待ち", "toString": "本番リリース承認済" }]
+              },
+              {
+                "created": "2026-11-12T12:25:00.000Z",
+                "author": { "accountId": "emp-takahashi-04", "displayName": "高橋 誠（SRE本番運用G）" },
+                "items": [{ "field": "status", "fromString": "本番リリース承認済", "toString": "本番反映済" }]
+              }
+            ]
+          }
+        },
+        {
+          "key": "PAY-1415",
+          "fields": {
+            "summary": "【緊急障害対応】深夜決済ピーク時のDBコネクションプール枯渇回避Hotfix適用",
+            "issuetype": { "name": "緊急変更（Hotfix）" },
+            "status": { "name": "本番反映済" },
+            "created": "2026-11-18T16:10:00.000Z",
+            "updated": "2026-11-19T00:30:00.000Z",
+            "resolutiondate": "2026-11-18T17:15:00.000Z",
+            "reporter": { "accountId": "emp-takahashi-04", "displayName": "高橋 誠（SRE本番運用G）" },
+            "assignee": { "accountId": "emp-kobayashi-06", "displayName": "小林 亮介（精算基盤G）" },
+            "fixVersions": [{ "id": "103", "name": "v2026.11.2-hotfix", "released": true, "releaseDate": "2026-11-19" }],
+            "labels": ["emergency", "hotfix", "incident-p1"]
+          },
+          "changelog": {
+            "histories": [
+              {
+                "created": "2026-11-18T17:15:00.000Z",
+                "author": { "accountId": "emp-takahashi-04", "displayName": "高橋 誠（SRE本番運用G）" },
+                "items": [{ "field": "status", "fromString": "緊急修正中", "toString": "本番反映済" }]
+              },
+              {
+                "created": "2026-11-19T00:30:00.000Z",
+                "author": { "accountId": "emp-suzuki-02", "displayName": "鈴木 美咲（情報システム部長）" },
+                "items": [{ "field": "Approvals", "fromString": "事後承認待ち", "toString": "CAB緊急事後承認済" }]
+              }
+            ]
+          }
+        },
+        {
+          "key": "PAY-1419",
+          "fields": {
+            "summary": "加盟店管理コンソールCSVダウンロード時の口座番号下4桁以外マスキング強化",
+            "issuetype": { "name": "変更要求（通常）" },
+            "status": { "name": "本番反映済" },
+            "created": "2026-11-05T01:30:00.000Z",
+            "updated": "2026-11-12T12:40:00.000Z",
+            "resolutiondate": "2026-11-12T12:40:00.000Z",
+            "reporter": { "accountId": "emp-nakamura-08", "displayName": "中村 彩（セキュリティ統制G）" },
+            "assignee": { "accountId": "emp-sato-01", "displayName": "佐藤 健太（決済開発G）" },
+            "fixVersions": [{ "id": "102", "name": "v2026.11.0", "released": true, "releaseDate": "2026-11-12" }],
+            "labels": ["isms", "privacy"]
+          },
+          "changelog": {
+            "histories": [
+              {
+                "created": "2026-11-11T07:05:00.000Z",
+                "author": { "accountId": "emp-watanabe-07", "displayName": "渡辺 剛（開発責任者）" },
+                "items": [{ "field": "status", "fromString": "変更承認待ち", "toString": "本番リリース承認済" }]
+              },
+              {
+                "created": "2026-11-12T12:40:00.000Z",
+                "author": { "accountId": "emp-takahashi-04", "displayName": "高橋 誠（SRE本番運用G）" },
+                "items": [{ "field": "status", "fromString": "本番リリース承認済", "toString": "本番反映済" }]
+              }
+            ]
+          }
+        },
+        {
+          "key": "PAY-1422",
+          "fields": {
+            "summary": "決済結果通知Webhook再送ワーカーの指数バックオフ環境変数変更",
+            "issuetype": { "name": "構成変更" },
+            "status": { "name": "本番反映済" },
+            "created": "2026-11-19T03:10:00.000Z",
+            "updated": "2026-11-19T09:50:00.000Z",
+            "resolutiondate": "2026-11-19T09:50:00.000Z",
+            "reporter": { "accountId": "emp-kobayashi-06", "displayName": "小林 亮介（精算基盤G）" },
+            "assignee": { "accountId": "emp-kobayashi-06", "displayName": "小林 亮介（精算基盤G）" },
+            "fixVersions": [{ "id": "103", "name": "v2026.11.2-hotfix", "released": true, "releaseDate": "2026-11-19" }],
+            "labels": ["config-change"]
+          },
+          "changelog": {
+            "histories": [
+              {
+                "created": "2026-11-19T09:50:00.000Z",
+                "author": { "accountId": "emp-kobayashi-06", "displayName": "小林 亮介（精算基盤G）" },
+                "items": [{ "field": "status", "fromString": "作業中", "toString": "本番反映済" }]
+              }
+            ]
+          }
+        },
+        {
+          "key": "PAY-1426",
+          "fields": {
+            "summary": "2026年12月度月次決算締めバッチ実行中の手動仕訳修正ロック制御追加",
+            "issuetype": { "name": "変更要求（通常）" },
+            "status": { "name": "本番リリース承認済" },
+            "created": "2026-11-20T02:00:00.000Z",
+            "updated": "2026-11-25T08:15:00.000Z",
+            "resolutiondate": null,
+            "reporter": { "accountId": "emp-sato-01", "displayName": "佐藤 健太（決済開発G）" },
+            "assignee": { "accountId": "emp-sato-01", "displayName": "佐藤 健太（決済開発G）" },
+            "fixVersions": [{ "id": "104", "name": "v2026.12.0-rc1", "released": false, "releaseDate": "2026-12-10" }],
+            "labels": ["closing-lock", "jsox-scope"]
+          },
+          "changelog": {
+            "histories": [
+              {
+                "created": "2026-11-25T08:15:00.000Z",
+                "author": { "accountId": "emp-suzuki-02", "displayName": "鈴木 美咲（情報システム部長）" },
+                "items": [{ "field": "status", "fromString": "変更承認待ち", "toString": "本番リリース承認済" }]
+              }
+            ]
+          }
+        }
+      ],
+      "accessReview": {
+        "roleDetails": [
+          {
+            "id": "10001",
+            "name": "Administrators（システム特権管理者）",
+            "actors": [
+              { "accountId": "emp-suzuki-02", "displayName": "鈴木 美咲（情報システム部長）" },
+              { "accountId": "emp-takahashi-04", "displayName": "高橋 誠（SRE本番運用G）" }
+            ]
+          },
+          {
+            "id": "10002",
+            "name": "Release Approvers（CAB変更承認者）",
+            "actors": [
+              { "accountId": "emp-suzuki-02", "displayName": "鈴木 美咲（情報システム部長）" },
+              { "accountId": "emp-watanabe-07", "displayName": "渡辺 剛（開発責任者）" },
+              { "accountId": "emp-yamada-03", "displayName": "山田 翔太（決済開発Gリーダー）" }
+            ]
+          },
+          {
+            "id": "10003",
+            "name": "Developers（開発・実装担当者）",
+            "actors": [
+              { "accountId": "emp-sato-01", "displayName": "佐藤 健太（決済開発G）" },
+              { "accountId": "emp-yamada-03", "displayName": "山田 翔太（決済開発Gリーダー）" },
+              { "accountId": "emp-kobayashi-06", "displayName": "小林 亮介（精算基盤G）" },
+              { "accountId": "emp-ito-05", "displayName": "伊藤 裕子（旧決済モジュール担当）" },
+              { "accountId": "ext-kato-09", "displayName": "加藤 拓也（業務委託：株式会社システムパートナーズ）" }
+            ]
+          },
+          {
+            "id": "10004",
+            "name": "Internal Auditors（内部監査・閲覧専用）",
+            "actors": [
+              { "accountId": "emp-nakamura-08", "displayName": "中村 彩（セキュリティ統制G）" },
+              { "accountId": "svc-cicd-bot", "displayName": "GitHub Actions Release Sync Bot" }
+            ]
+          }
+        ],
+        "usersMap": {
+          "emp-sato-01": { "displayName": "佐藤 健太（決済開発G）", "active": true, "accountType": "atlassian", "lastActiveAt": "2026-11-25T09:10:00.000Z" },
+          "emp-suzuki-02": { "displayName": "鈴木 美咲（情報システム部長）", "active": true, "accountType": "atlassian", "lastActiveAt": "2026-11-25T08:15:00.000Z" },
+          "emp-yamada-03": { "displayName": "山田 翔太（決済開発Gリーダー）", "active": true, "accountType": "atlassian", "lastActiveAt": "2026-11-22T06:40:00.000Z" },
+          "emp-takahashi-04": { "displayName": "高橋 誠（SRE本番運用G）", "active": true, "accountType": "atlassian", "lastActiveAt": "2026-11-24T11:20:00.000Z" },
+          "emp-ito-05": { "displayName": "伊藤 裕子（旧決済モジュール担当）", "active": true, "accountType": "atlassian", "lastActiveAt": "2026-07-18T04:00:00.000Z" },
+          "emp-kobayashi-06": { "displayName": "小林 亮介（精算基盤G）", "active": true, "accountType": "atlassian", "lastActiveAt": "2026-11-19T09:50:00.000Z" },
+          "emp-watanabe-07": { "displayName": "渡辺 剛（開発責任者）", "active": true, "accountType": "atlassian", "lastActiveAt": "2026-11-21T07:30:00.000Z" },
+          "emp-nakamura-08": { "displayName": "中村 彩（セキュリティ統制G）", "active": true, "accountType": "atlassian", "lastActiveAt": "2026-11-25T05:00:00.000Z" },
+          "ext-kato-09": { "displayName": "加藤 拓也（業務委託：株式会社システムパートナーズ・9月末契約満了）", "active": false, "accountType": "atlassian", "lastActiveAt": "2026-09-29T09:00:00.000Z" },
+          "svc-cicd-bot": { "displayName": "GitHub Actions Release Sync Bot", "active": true, "accountType": "app", "lastActiveAt": "2026-11-25T12:00:00.000Z" }
+        }
+      }
+    },
+    "CRM-CORE": {
+      "scenarioId": "CRM-CORE",
+      "scenarioLabel": "シナリオB：IPO準備（N-2期）企業・統制是正完了クリーン提出モデル（不備0件）",
+      "projectKey": "CRM",
+      "projectName": "顧客契約・売上計上連動基盤（CRM Revenue Core）",
+      "referenceTimestamp": "2026-11-26T03:00:00.000Z",
+      "orgConfig": {
+        "companyName": "株式会社ネクストワークス",
+        "addresseeFirm": "有限責任 あずさ監査法人 御中",
+        "fiscalPeriod": "2026年1月1日 〜 2026年12月31日（第8期 内部統制評価）",
+        "systemName": "サブスクリプション契約・売上計上連携基盤（CRM-CORE）",
+        "documentNumberPrefix": "JSOX-CRM-2026",
+        "stampTitles": ["常勤監査役", "コーポレートIT部長", "VPoE（開発統括）", "内部統制担当"],
+        "stampPreviewNames": ["松本 憲一", "井上 真理", "木村 大輔", "斉藤 遥"],
+        "dormantThresholdDays": 90
+      },
+      "versions": [
+        { "id": "201", "name": "v4.8.0", "released": true, "releaseDate": "2026-10-28" },
+        { "id": "202", "name": "v4.9.0", "released": true, "releaseDate": "2026-11-20" }
+      ],
+      "issues": [
+        {
+          "key": "CRM-801",
+          "fields": {
+            "summary": "年額プラン途中解約時の前受収益日割戻し計算ロジック変更",
+            "issuetype": { "name": "変更要求（通常）" },
+            "status": { "name": "本番反映済" },
+            "created": "2026-10-12T02:00:00.000Z",
+            "updated": "2026-10-28T10:15:00.000Z",
+            "resolutiondate": "2026-10-28T10:15:00.000Z",
+            "reporter": { "accountId": "nw-dev-01", "displayName": "森田 陽平（収益基盤エンジニア）" },
+            "assignee": { "accountId": "nw-dev-01", "displayName": "森田 陽平（収益基盤エンジニア）" },
+            "fixVersions": [{ "id": "201", "name": "v4.8.0", "released": true, "releaseDate": "2026-10-28" }],
+            "labels": ["revenue-recognition", "jsox"]
+          },
+          "changelog": {
+            "histories": [
+              {
+                "created": "2026-10-27T05:30:00.000Z",
+                "author": { "accountId": "nw-mgr-02", "displayName": "木村 大輔（VPoE）" },
+                "items": [{ "field": "status", "fromString": "変更承認待ち", "toString": "本番リリース承認済" }]
+              },
+              {
+                "created": "2026-10-28T10:15:00.000Z",
+                "author": { "accountId": "nw-sre-03", "displayName": "藤井 健太郎（インフラ統制担当）" },
+                "items": [{ "field": "status", "fromString": "本番リリース承認済", "toString": "本番反映済" }]
+              }
+            ]
+          }
+        },
+        {
+          "key": "CRM-809",
+          "fields": {
+            "summary": "会計freee連携APIの仕訳エクスポート項目（部門コード）マッピング追加",
+            "issuetype": { "name": "変更要求（通常）" },
+            "status": { "name": "本番反映済" },
+            "created": "2026-11-05T03:20:00.000Z",
+            "updated": "2026-11-20T11:00:00.000Z",
+            "resolutiondate": "2026-11-20T11:00:00.000Z",
+            "reporter": { "accountId": "nw-dev-04", "displayName": "岡田 奈々（バックエンド開発）" },
+            "assignee": { "accountId": "nw-dev-04", "displayName": "岡田 奈々（バックエンド開発）" },
+            "fixVersions": [{ "id": "202", "name": "v4.9.0", "released": true, "releaseDate": "2026-11-20" }],
+            "labels": ["accounting-sync", "jsox"]
+          },
+          "changelog": {
+            "histories": [
+              {
+                "created": "2026-11-19T06:00:00.000Z",
+                "author": { "accountId": "nw-it-05", "displayName": "井上 真理（コーポレートIT部長）" },
+                "items": [{ "field": "status", "fromString": "変更承認待ち", "toString": "本番リリース承認済" }]
+              },
+              {
+                "created": "2026-11-20T11:00:00.000Z",
+                "author": { "accountId": "nw-sre-03", "displayName": "藤井 健太郎（インフラ統制担当）" },
+                "items": [{ "field": "status", "fromString": "本番リリース承認済", "toString": "本番反映済" }]
+              }
+            ]
+          }
+        },
+        {
+          "key": "CRM-814",
+          "fields": {
+            "summary": "SAML SSO強制ポリシー適用およびパスワード認証フォールバック無効化",
+            "issuetype": { "name": "セキュリティ変更" },
+            "status": { "name": "本番反映済" },
+            "created": "2026-11-08T01:45:00.000Z",
+            "updated": "2026-11-20T11:18:00.000Z",
+            "resolutiondate": "2026-11-20T11:18:00.000Z",
+            "reporter": { "accountId": "nw-it-05", "displayName": "井上 真理（コーポレートIT部長）" },
+            "assignee": { "accountId": "nw-dev-01", "displayName": "森田 陽平（収益基盤エンジニア）" },
+            "fixVersions": [{ "id": "202", "name": "v4.9.0", "released": true, "releaseDate": "2026-11-20" }],
+            "labels": ["isms", "sso"]
+          },
+          "changelog": {
+            "histories": [
+              {
+                "created": "2026-11-19T07:10:00.000Z",
+                "author": { "accountId": "nw-mgr-02", "displayName": "木村 大輔（VPoE）" },
+                "items": [{ "field": "status", "fromString": "変更承認待ち", "toString": "本番リリース承認済" }]
+              },
+              {
+                "created": "2026-11-20T11:18:00.000Z",
+                "author": { "accountId": "nw-sre-03", "displayName": "藤井 健太郎（インフラ統制担当）" },
+                "items": [{ "field": "status", "fromString": "本番リリース承認済", "toString": "本番反映済" }]
+              }
+            ]
+          }
+        }
+      ],
+      "accessReview": {
+        "roleDetails": [
+          {
+            "id": "20001",
+            "name": "Administrators（特権管理者）",
+            "actors": [
+              { "accountId": "nw-it-05", "displayName": "井上 真理（コーポレートIT部長）" },
+              { "accountId": "nw-sre-03", "displayName": "藤井 健太郎（インフラ統制担当）" }
+            ]
+          },
+          {
+            "id": "20002",
+            "name": "Release Approvers（変更承認責任者）",
+            "actors": [
+              { "accountId": "nw-mgr-02", "displayName": "木村 大輔（VPoE）" },
+              { "accountId": "nw-it-05", "displayName": "井上 真理（コーポレートIT部長）" }
+            ]
+          },
+          {
+            "id": "20003",
+            "name": "Developers（開発専任・本番反映権限分離済）",
+            "actors": [
+              { "accountId": "nw-dev-01", "displayName": "森田 陽平（収益基盤エンジニア）" },
+              { "accountId": "nw-dev-04", "displayName": "岡田 奈々（バックエンド開発）" }
+            ]
+          }
+        ],
+        "usersMap": {
+          "nw-dev-01": { "displayName": "森田 陽平（収益基盤エンジニア）", "active": true, "accountType": "atlassian", "lastActiveAt": "2026-11-24T08:00:00.000Z" },
+          "nw-mgr-02": { "displayName": "木村 大輔（VPoE）", "active": true, "accountType": "atlassian", "lastActiveAt": "2026-11-25T04:20:00.000Z" },
+          "nw-sre-03": { "displayName": "藤井 健太郎（インフラ統制担当）", "active": true, "accountType": "atlassian", "lastActiveAt": "2026-11-25T09:30:00.000Z" },
+          "nw-dev-04": { "displayName": "岡田 奈々（バックエンド開発）", "active": true, "accountType": "atlassian", "lastActiveAt": "2026-11-23T07:15:00.000Z" },
+          "nw-it-05": { "displayName": "井上 真理（コーポレートIT部長）", "active": true, "accountType": "atlassian", "lastActiveAt": "2026-11-25T06:50:00.000Z" }
+        }
+      }
+    }
+  }
+}

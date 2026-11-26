@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-F0ZLS15LNQ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-F0ZLS15LNQ');
+    document.addEventListener('click', function(e) {
+      var el = e.target && e.target.closest ? e.target.closest('a, button') : null;
+      if (!el || typeof gtag !== 'function') return;
+      var label = (el.textContent || '').trim().slice(0, 60);
+      var href = el.getAttribute('href') || '';
+      if (el.id || (href && href.indexOf('http') === 0)) {
+        gtag('event', 'cta_engagement', {
+          element_id: el.id || 'link',
+          element_text: label,
+          link_url: href,
+          page_path: location.pathname
+        });
+      }
+    });
+  </script>
+  <title>J-SOX変更管理・権限棚卸し台帳 | Jira監査証跡・A4帳票出力</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Noto+Sans+JP:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="./audit-icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <img src="./audit-icon.svg" alt="Audit Shield" class="brand-icon" />
+        <span class="brand-name">J-SOX / ISMS 証跡台帳 for Jira</span>
+      </div>
+      <div class="runtime-badges">
+        <span class="sys-badge" title="外部サーバーへのデータ送信を行わないRuns on Atlassian準拠設計">
+          <span class="status-dot" aria-hidden="true"></span>
+          外部通信ゼロ（Runs on Atlassian）
+        </span>
+        <span id="runtimeModeBadge" class="sys-badge">
+          動作環境を確認中...
+        </span>
+        <span id="licenseTierBadge" class="sys-badge">
+          ライセンス確認中...
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-shell">
+    <div class="page-intro no-print">
+      <h1 class="page-title">J-SOX変更管理・権限棚卸し台帳</h1>
+      <p class="page-subtitle">Jiraの履歴やCSVから、承認経路・職務分掌・権限棚卸しの監査証跡を自動作成します。</p>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs no-print" role="tablist">
+      <button type="button" class="tab-btn active" data-tab="change" role="tab" aria-selected="true">
+        変更管理台帳（ITGC）
+      </button>
+      <button type="button" class="tab-btn" data-tab="access" role="tab" aria-selected="false">
+        アクセス権限棚卸し（ISMS）
+      </button>
+      <button type="button" class="tab-btn" data-tab="verify" role="tab" aria-selected="false">
+        SHA-256 ハッシュ検算
+      </button>
+      <button type="button" class="tab-btn" data-tab="marketplace" role="tab" aria-selected="false">
+        導入・ROI試算
+      </button>
+    </nav>
+
+    <!-- Primary Tool Filter & Action Bar (Immediate Access Above the Fold) -->
+    <section class="control-ribbon no-print" aria-label="監査データ選択と出力">
+      <div class="ribbon-grid">
+        <div class="field-group">
+          <label class="field-label" for="datasetSelector">対象プロジェクト ／ サンプル切替</label>
+          <select id="datasetSelector">
+            <option value="PRJ-PAY">サンプルA：決済基盤（自己承認・承認漏れ・退職者残存の検知）</option>
+            <option value="CRM-CORE">サンプルB：IPO準備企業・是正完了モデル（統制不備0件）</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="versionFilter">リリースバージョン</label>
+          <select id="versionFilter">
+            <option value="ALL">全リリース</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="verdictFilter">統制ステータス</label>
+          <select id="verdictFilter">
+            <option value="ALL">すべて表示</option>
+            <option value="FINDINGS_ONLY">不備・要確認のみ</option>
+            <option value="COMPLIANT_ONLY">統制適合のみ</option>
+          </select>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btnPrintPdf" class="btn btn-primary">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            A4 PDF出力
+          </button>
+          <button type="button" id="btnExportJson" class="btn btn-outline">
+            JSON保存
+          </button>
+          <button type="button" id="btnToggleUpload" class="btn btn-outline">
+            CSV / JSON取込
+          </button>
+          <button type="button" id="btnToggleOrgConfig" class="btn btn-outline">
+            宛先・押印欄設定
+          </button>
+        </div>
+      </div>
+
+      <!-- Local CSV / JSON Upload Strip -->
+      <div id="uploadPanel" class="upload-panel hidden">
+        <div id="csvDropzone" class="dropzone-card">
+          <div class="dropzone-title">Jira CSVエクスポートのローカル取込</div>
+          <span class="field-hint">
+            ブラウザ内のみで解析し、外部へ送信せず変更管理台帳とSHA-256ハッシュを生成します。
+          </span>
+          <div class="btn-row">
+            <input type="file" id="csvFileInput" accept=".csv,text/csv" aria-label="Jira CSVファイル選択" />
+            <button type="button" id="btnDownloadSampleCsv" class="btn btn-outline">
+              サンプルCSVを入手
+            </button>
+          </div>
+        </div>
+
+        <div id="jsonDropzone" class="dropzone-card">
+          <div class="dropzone-title">Jira REST API JSON（expand=changelog）の取込</div>
+          <span class="field-hint">
+            ステータス変更履歴を含むJSONから、承認者・日時・変更差分を抽出します。
+          </span>
+          <div class="btn-row">
+            <input type="file" id="jsonFileInput" accept=".json,application/json" aria-label="Jira JSONファイル選択" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Organization & Stamp Box Settings Drawer -->
+    <section id="orgConfigDrawer" class="org-config-drawer no-print hidden" aria-label="帳票ヘッダーおよび押印欄設定">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <strong>帳票ヘッダー・4連決裁押印欄の編集</strong>
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:500; cursor:pointer;">
+          <input type="checkbox" id="chkShowDigitalStamps" checked />
+          電子決裁印プレビューを表示する（紙押印時はOFFで空欄印刷）
+        </label>
+      </div>
+      <div class="config-grid-4">
+        <div class="field-group">
+          <label class="field-label" for="cfgAddressee">提出先（監査法人・内部監査部門）</label>
+          <input type="text" id="cfgAddressee" value="有限責任監査法人トーマツ 御中" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfgCompany">会社名</label>
+          <input type="text" id="cfgCompany" value="株式会社スマートクラウド・テクノロジーズ" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfgPeriod">監査対象期間</label>
+          <input type="text" id="cfgPeriod" value="2026年4月1日 〜 2027年3月31日" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfgSystem">対象システム名</label>
+          <input type="text" id="cfgSystem" value="基幹決済・請求管理システム" />
+        </div>
+      </div>
+      <div class="config-grid-4">
+        <div class="field-group">
+          <label class="field-label" for="cfgStamp1">押印欄1</label>
+          <input type="text" id="cfgStamp1" value="内部監査室長" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfgStamp2">押印欄2</label>
+          <input type="text" id="cfgStamp2" value="情報システム部長" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfgStamp3">押印欄3</label>
+          <input type="text" id="cfgStamp3" value="開発責任者" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="cfgStamp4">押印欄4</label>
+          <input type="text" id="cfgStamp4" value="作成・検証担当" />
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:14px;">
+        <button type="button" id="btnApplyOrgConfig" class="btn btn-primary">設定を反映</button>
+        <label style="display:inline-flex; align-items:center; gap:6px; font-size:12.5px; margin-left:10px; color:var(--ink-body);">
+          <input type="checkbox" id="chkPrintBothLedgers" />
+          PDF印刷時に変更管理台帳と権限棚卸し台帳をまとめて出力する
+        </label>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 1: J-SOX ITGC Change Control Ledger
+         ========================================================= -->
+    <section id="view-change" class="tab-view">
+      <article class="audit-paper" id="paperChangeControl">
+        <div class="ledger-header-row">
+          <div class="ledger-doc-meta">
+            <div id="chgAddresseeText" class="ledger-addressee">有限責任監査法人トーマツ 御中</div>
+            <h2 class="ledger-main-title">システム変更管理証跡台帳（J-SOX IT全般統制）</h2>
+            <table class="ledger-meta-table">
+              <tbody>
+                <tr>
+                  <th>事業者名</th>
+                  <td id="chgCompanyText">-</td>
+                  <th>管理番号</th>
+                  <td id="chgDocNoText" class="hash-mono">-</td>
+                </tr>
+                <tr>
+                  <th>対象期間</th>
+                  <td id="chgPeriodText">-</td>
+                  <th>出力日時</th>
+                  <td id="chgGeneratedAtText" class="hash-mono">-</td>
+                </tr>
+                <tr>
+                  <th>対象システム</th>
+                  <td colspan="3" id="chgSystemText">-</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="stamp-box-wrapper" aria-label="決裁押印欄">
+            <table class="stamp-table" id="changeStampTable">
+              <thead>
+                <tr id="changeStampHeaders">
+                  <th>内部監査室長</th>
+                  <th>情報システム部長</th>
+                  <th>開発責任者</th>
+                  <th>作成・検証担当</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr id="changeStampCells">
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>課題キー</th>
+                <th>リリース / 種別</th>
+                <th>変更件名</th>
+                <th>起票・開発担当</th>
+                <th>承認記録・ステータス差分</th>
+                <th>本番反映記録</th>
+                <th>統制判定 / 証跡ID</th>
+              </tr>
+            </thead>
+            <tbody id="changeLedgerBody"></tbody>
+          </table>
+        </div>
+
+        <div class="tamper-seal-box">
+          <div>
+            <div class="seal-title">SHA-256 改ざん防止ダイジェスト</div>
+            <div style="font-size:12px; color:var(--ink-muted);">
+              起票者・承認者・ステータス遷移時刻・統制判定結果の正規化JSONから算出した証跡ハッシュ値（行クリックで詳細履歴を表示）
+            </div>
+          </div>
+          <div id="changeAuditHashDisplay" class="seal-digest">-</div>
+        </div>
+      </article>
+
+      <!-- Demoted Summary Metrics Below the Main Ledger -->
+      <div class="kpi-grid no-print">
+        <div class="kpi-card">
+          <div class="kpi-label">対象変更チケット数</div>
+          <div id="kpiChangeTotal" class="kpi-value">0件</div>
+          <div id="kpiChangeDeployedSub" class="kpi-sub">本番反映済: 0件</div>
+        </div>
+        <div id="kpiComplianceCard" class="kpi-card kpi-ok">
+          <div class="kpi-label">事前承認・統制適合率</div>
+          <div id="kpiComplianceRate" class="kpi-value">100.0%</div>
+          <div class="kpi-sub">本番反映前の独立承認完了率</div>
+        </div>
+        <div id="kpiSodCard" class="kpi-card kpi-danger">
+          <div class="kpi-label">職務分掌抵触（自己承認 C-02）</div>
+          <div id="kpiSodCount" class="kpi-value">0件</div>
+          <div class="kpi-sub">起票・開発者と承認者の同一ID照合</div>
+        </div>
+        <div id="kpiMissingCard" class="kpi-card kpi-warn">
+          <div class="kpi-label">承認欠落(C-01) / 事後承認(C-03)</div>
+          <div id="kpiMissingRetroCount" class="kpi-value">0件 / 0件</div>
+          <div class="kpi-sub">未承認反映および緊急変更の件数</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: ISMS / J-SOX Access Permission Review Ledger
+         ========================================================= -->
+    <section id="view-access" class="tab-view hidden">
+      <article class="audit-paper" id="paperAccessReview">
+        <div class="ledger-header-row">
+          <div class="ledger-doc-meta">
+            <div id="accAddresseeText" class="ledger-addressee">有限責任監査法人トーマツ 御中</div>
+            <h2 class="ledger-main-title">アクセス権限・特権ID棚卸し台帳（ISMS / J-SOX）</h2>
+            <table class="ledger-meta-table">
+              <tbody>
+                <tr>
+                  <th>事業者名</th>
+                  <td id="accCompanyText">-</td>
+                  <th>管理番号</th>
+                  <td id="accDocNoText" class="hash-mono">-</td>
+                </tr>
+                <tr>
+                  <th>対象期間</th>
+                  <td id="accPeriodText">-</td>
+                  <th>出力日時</th>
+                  <td id="accGeneratedAtText" class="hash-mono">-</td>
+                </tr>
+                <tr>
+                  <th>準拠基準</th>
+                  <td colspan="3">J-SOX IT全般統制（アクセス管理） ／ ISO/IEC 27001:2022 管理策 5.15・5.18・8.2</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="stamp-box-wrapper" aria-label="決裁押印欄">
+            <table class="stamp-table" id="accessStampTable">
+              <thead>
+                <tr id="accessStampHeaders">
+                  <th>内部監査室長</th>
+                  <th>情報システム部長</th>
+                  <th>開発責任者</th>
+                  <th>作成・検証担当</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr id="accessStampCells">
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>氏名 / アカウントID</th>
+                <th>区分 / 状態</th>
+                <th>付与ロール</th>
+                <th>特権・分掌</th>
+                <th>最終稼働日</th>
+                <th>監査確認事項</th>
+                <th>棚卸し判定 / 証跡ID</th>
+              </tr>
+            </thead>
+            <tbody id="accessLedgerBody"></tbody>
+          </table>
+        </div>
+
+        <div class="tamper-seal-box">
+          <div>
+            <div class="seal-title">SHA-256 改ざん防止ダイジェスト</div>
+            <div style="font-size:12px; color:var(--ink-muted);">
+              付与ロール・有効状態・棚卸し判定を含む正規化データから算出した証跡ハッシュ値（判定変更時に即時更新）
+            </div>
+          </div>
+          <div id="accessAuditHashDisplay" class="seal-digest">-</div>
+        </div>
+      </article>
+
+      <!-- Demoted Summary Metrics Below the Main Ledger -->
+      <div class="kpi-grid no-print">
+        <div class="kpi-card">
+          <div class="kpi-label">棚卸し対象アカウント数</div>
+          <div id="kpiAccTotal" class="kpi-value">0名</div>
+          <div class="kpi-sub">正社員・業務委託・連携Bot</div>
+        </div>
+        <div class="kpi-card kpi-warn">
+          <div class="kpi-label">特権管理者（Administrators）</div>
+          <div id="kpiAccPriv" class="kpi-value">0名</div>
+          <div class="kpi-sub">ISO27001 8.2 重点確認対象</div>
+        </div>
+        <div id="kpiAccRemnantCard" class="kpi-card kpi-danger">
+          <div class="kpi-label">退職・契約終了アカウント残存</div>
+          <div id="kpiAccRemnant" class="kpi-value">0名</div>
+          <div class="kpi-sub">無効化済ユーザーのロール残存</div>
+        </div>
+        <div id="kpiAccDormantCard" class="kpi-card kpi-warn">
+          <div class="kpi-label">90日超休眠 / 開発×承認兼務</div>
+          <div id="kpiAccDormantSod" class="kpi-value">0名 / 0名</div>
+          <div class="kpi-sub">未稼働IDおよび分掌重複の件数</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: SHA-256 Tamper-Evidence Verifier
+         ========================================================= -->
+    <section id="view-verify" class="tab-view no-print hidden">
+      <div class="panel-card">
+        <h2 class="section-heading">SHA-256 証跡ハッシュ検算ツール</h2>
+        <p style="color:var(--ink-muted); margin:0 0 18px;">
+          PDF帳票に記載されたハッシュ値と証跡JSONを照合し、出力後の事後改変がないことを検証できます。
+        </p>
+
+        <div class="btn-row" style="margin-bottom:16px;">
+          <button type="button" id="btnLoadCurrentChangeToVerify" class="btn btn-outline">
+            変更管理台帳を読込
+          </button>
+          <button type="button" id="btnLoadCurrentAccessToVerify" class="btn btn-outline">
+            権限棚卸し台帳を読込
+          </button>
+          <button type="button" id="btnSimulateTamper" class="btn btn-accent">
+            1文字改ざんテストを実行
+          </button>
+          <label class="btn btn-outline" style="margin:0;">
+            JSONファイルを選択
+            <input type="file" id="verifyJsonFileInput" accept=".json,application/json" style="display:none;" />
+          </label>
+        </div>
+
+        <div class="field-group" style="margin-bottom:14px;">
+          <label class="field-label" for="verifyExpectedHashInput">期待される SHA-256 ハッシュ値（帳票フッター記載値）</label>
+          <input type="text" id="verifyExpectedHashInput" class="hash-mono" value="" />
+        </div>
+
+        <div class="field-group" style="margin-bottom:14px;">
+          <label class="field-label" for="verifyPayloadTextarea">正規化対象ペイロード（canonicalPayload JSON）</label>
+          <textarea id="verifyPayloadTextarea" rows="10" class="hash-mono"></textarea>
+        </div>
+
+        <button type="button" id="btnRunHashVerify" class="btn btn-primary">
+          SHA-256 再計算・一致検算を実行
+        </button>
+
+        <div id="verifyResultBanner" class="verify-banner hidden"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 4: Marketplace Install, Security Architecture & ROI CTA
+         ========================================================= -->
+    <section id="view-marketplace" class="tab-view no-print hidden">
+      <div class="panel-card">
+        <h2 class="section-heading">Runs on Atlassian 準拠のセキュリティ設計</h2>
+        <p style="color:var(--ink-muted); margin:0;">
+          社外の独自サーバーへチケットデータを送信しない Atlassian Forge 純正構成のため、情報システム部の外部委託先セキュリティ審査をスムーズに通過できます。
+        </p>
+
+        <div class="arch-flow">
+          <div class="arch-step">
+            <strong>読み取り専用の最小権限</strong>
+            <p style="font-size:13px; color:var(--ink-muted); margin:6px 0 0;">
+              要求スコープは <code>read:jira-work</code>・<code>read:jira-user</code>・<code>storage:app</code> のみ。本番課題を変更する権限を持ちません。
+            </p>
+          </div>
+          <div class="arch-step">
+            <strong>外部通信（Egress）ゼロ</strong>
+            <p style="font-size:13px; color:var(--ink-muted); margin:6px 0 0;">
+              外部ドメインへの通信を行わず、証跡抽出とSHA-256計算のすべてがAtlassian管理環境内で完結します。
+            </p>
+          </div>
+          <div class="arch-step">
+            <strong>日本の監査実務フォーマット</strong>
+            <p style="font-size:13px; color:var(--ink-muted); margin:6px 0 0;">
+              自己承認（C-02）検知、退職者ロール残存検知、4連決裁押印欄付きA4横PDFをワンクリックで出力します。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="panel-card">
+          <h3 class="section-heading">監査工数・コスト削減シミュレーター</h3>
+          <p style="font-size:13px; color:var(--ink-muted); margin:0 0 14px;">
+            スクリーンショット採取やExcel転記にかかる年間工数の削減効果を試算します。
+          </p>
+
+          <div class="config-grid-4" style="grid-template-columns:1fr 1fr;">
+            <div class="field-group">
+              <label class="field-label" for="roiTicketsPerYear">年間リリース対象チケット数</label>
+              <input type="number" id="roiTicketsPerYear" value="180" min="10" max="10000" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="roiMinutesPerTicket">1件あたり証跡作成時間（分）</label>
+              <input type="number" id="roiMinutesPerTicket" value="15" min="3" max="120" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="roiAccessReviewsPerYear">年間アクセス棚卸し回数</label>
+              <input type="number" id="roiAccessReviewsPerYear" value="4" min="1" max="12" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="roiJiraUsers">Jira Cloud ユーザー数（名）</label>
+              <input type="number" id="roiJiraUsers" value="50" min="1" max="5000" />
+            </div>
+          </div>
+
+          <div class="roi-result-ledger">
+            <div style="font-size:12px; color:var(--accent); font-weight:600;">試算結果（時給 ¥5,500 換算）</div>
+            <div id="roiSummaryOutput" style="font-size:17px; font-weight:600; color:var(--ink-heading); margin:4px 0;">
+              年間 61.0 時間削減（約 ¥335,500 相当の監査対応工数を圧縮）
+            </div>
+            <div id="roiPlanPriceOutput" style="font-size:12.5px; color:var(--ink-body);">
+              想定アプリ利用料：月額 $175.00 USD（10名以下は無償枠対象）
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top:16px;">
+            <button type="button" id="btnCopyRingi" class="btn btn-outline">
+              社内稟議・情シス起案用サマリーをコピー
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3 class="section-heading">Marketplace 導入・セキュリティ回答書請求</h3>
+          <p style="font-size:13px; color:var(--ink-muted); margin:0 0 14px;">
+            10名以下のチームは無償枠でご利用いただけます。情報システム部向けセキュリティチェックシート記入済回答書および先行トライアルをご案内します。
+          </p>
+
+          <div class="btn-row" style="margin-bottom:18px;">
+            <a id="ctaMarketplaceLink" href="https://marketplace.atlassian.com/search?query=jsox+audit+ledger" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              Atlassian Marketplace ページを確認
+            </a>
+          </div>
+
+          <form id="waitlistForm" style="border-top:1px solid var(--border-light); padding-top:16px;">
+            <div style="font-weight:600; margin-bottom:12px; color:var(--ink-heading); font-size:13.5px;">
+              先行トライアル・セキュリティ回答書リクエスト
+            </div>
+            <div class="field-group" style="margin-bottom:10px;">
+              <label class="field-label" for="wlCompany">貴社名・部署名</label>
+              <input type="text" id="wlCompany" required value="" />
+              <span class="field-hint">例：株式会社○○ 情報システム部</span>
+            </div>
+            <div class="field-group" style="margin-bottom:10px;">
+              <label class="field-label" for="wlEmail">業務用メールアドレス</label>
+              <input type="email" id="wlEmail" required value="" />
+            </div>
+            <div class="field-group" style="margin-bottom:14px;">
+              <label class="field-label" for="wlUseCase">ご希望内容</label>
+              <select id="wlUseCase">
+                <option value="J-SOX変更管理（承認・職務分掌証跡）の自動化">J-SOX変更管理（承認・職務分掌証跡）の自動化</option>
+                <option value="ISMS（ISO27001）四半期アクセス権限棚卸しの自動化">ISMS（ISO27001）四半期アクセス権限棚卸しの自動化</option>
+                <option value="情シス稟議用セキュリティチェックシート回答書の送付希望">情シス稟議用セキュリティチェックシート回答書の送付希望</option>
+                <option value="IPO準備（N-2/N-1期）に向けたIT全般統制の整備">IPO準備（N-2/N-1期）に向けたIT全般統制の整備</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-navy" style="width:100%;">
+              トライアル案内・セキュリティ回答書を請求する
+            </button>
+            <div id="waitlistFeedback" class="verify-banner valid hidden" style="margin-top:10px;"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Changelog Diff Drilldown Modal -->
+  <div id="changelogModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:1px solid var(--border-default); padding-bottom:14px; margin-bottom:16px;">
+        <div>
+          <span id="modalIssueKey" class="issue-key-pill">PAY-0000</span>
+          <h3 id="modalTitle" style="margin-top:4px; font-size:16.5px;">変更履歴エビデンス詳細</h3>
+        </div>
+        <button type="button" id="btnCloseModal" class="btn btn-outline">閉じる</button>
+      </div>
+
+      <div id="modalFindingsBox" style="margin-bottom:16px;"></div>
+
+      <h4 style="margin-bottom:8px; font-size:13.5px;">Jira Changelog ステータス・フィールド変更履歴（JST）</h4>
+      <div class="table-scroll">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th>変更日時（JST）</th>
+              <th>実行者（Account ID）</th>
+              <th>フィールド</th>
+              <th>変更前</th>
+              <th>変更後</th>
+            </tr>
+          </thead>
+          <tbody id="modalChangelogBody"></tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:16px; padding:12px 14px; background:var(--surface-muted); border-radius:8px;">
+        <div style="font-size:11.5px; font-weight:500; color:var(--ink-muted);">レコード単体 SHA-256 証跡ハッシュ</div>
+        <div id="modalRowHash" class="hash-mono" style="margin-top:3px; color:var(--ink-heading);"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBanner" class="toast-banner hidden no-print" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
